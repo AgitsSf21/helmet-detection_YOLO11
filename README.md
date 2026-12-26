@@ -59,7 +59,10 @@ Model bawaan, `yolo11s_v6.pt`, dilatih dengan dataset berikut:
 | Workspace | agitss-workspace (Roboflow) |
 | Kelas | `helmet`, `nohelmet` |
 | Lisensi | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Link | [Roboflow](https://app.roboflow.com/agitss-workspace/helmet-detection-and-license-plate-recognition-zfenu-sgymt/6) (perlu login) |
+| Pembuat asli | FPT University |
+| Sumber asli | [Roboflow Universe](https://universe.roboflow.com/fpt-university-9oa0t/helmet-detection-and-license-plate-recognition-zfenu) |
+| Perubahan | Dipakai 2 kelas, ditambah 106 gambar yang dilabeli tim |
+| Versi tim | [Roboflow](https://app.roboflow.com/agitss-workspace/helmet-detection-and-license-plate-recognition-zfenu-sgymt/6) (perlu login) |
 
 Foto di `foto_uji/` berasal dari Wikimedia Commons. Pembuat dan lisensinya ada
 di [foto_uji/SUMBER.txt](foto_uji/SUMBER.txt).
