@@ -41,12 +41,15 @@ def status():
 @app.post("/api/deteksi")
 def deteksi():
     berkas = request.files.get("gambar")
+    # LANGKAH 3: ambil mode yang dikirim browser.
+    # "standar" hanya cadangan kalau browser tidak mengirim mode.
     mode = request.form.get("mode", "standar")
     nama = request.form.get("model", MODEL_UTAMA)
 
     if berkas is None:
         return jsonify(pesan="Tidak ada gambar yang dikirim."), 400
 
+    # Cek apakah mode itu ada di daftar MODE di config.py
     if mode not in config.MODE:
         return jsonify(pesan="Mode tidak dikenal."), 400
 

@@ -34,6 +34,9 @@ IOU = 0.6
 IOU_TERTINGGI = 0.9
 
 # Ukuran input tiap mode. 640 sama dengan ukuran saat training.
+# LANGKAH 4: arti tiap mode untuk YOLO
+# imgsz   = ukuran gambar yang dibaca
+# augment = True berarti gambar dibaca 3 kali dengan variasi
 MODE = {
     "standar": {"imgsz": 640, "augment": False},
     "kecil": {"imgsz": 1280, "augment": False},

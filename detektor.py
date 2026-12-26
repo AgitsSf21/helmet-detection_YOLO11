@@ -159,6 +159,8 @@ class Detektor:
 
             mulai = time.perf_counter()
 
+            # LANGKAH 5: jalankan YOLO. config.MODE[mode] mengisi
+            # imgsz dan augment sesuai mode yang dipilih.
             hasil = PEKERJA.submit(
                 self.model.predict,
                 bgr,

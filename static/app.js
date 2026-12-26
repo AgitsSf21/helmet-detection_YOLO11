@@ -65,6 +65,7 @@ function iou(a, b) {
 
 // Objek dari server sudah urut dari skor tertinggi. Kotak yang terlalu
 // bertumpuk dengan kotak berskor lebih tinggi dibuang (NMS).
+// LANGKAH 6a: buang kotak yang tidak lolos slider. Tidak memanggil server.
 function saring(hasil) {
   const lolos = [];
   if (!hasil) return lolos;
@@ -137,6 +138,7 @@ async function cekStatus() {
 async function deteksi(berkas) {
   const data = new FormData();
   data.append("gambar", berkas, "gambar.jpg");
+  // LANGKAH 2: kirim foto beserta nama mode, misalnya "kecil", ke app.py
   data.append("mode", mode());
   if (el("model").value) data.append("model", el("model").value);
 
@@ -153,6 +155,7 @@ async function deteksi(berkas) {
   return isi;
 }
 
+// LANGKAH 6b: gambar foto, kotak, dan skornya di layar
 function lukis(tujuan, gambar, objek) {
   const lebar = gambar.videoWidth || gambar.naturalWidth || gambar.width;
   const tinggi = gambar.videoHeight || gambar.naturalHeight || gambar.height;
@@ -661,6 +664,7 @@ function ulangiDeteksi() {
   }
 }
 
+// Ganti mode berarti foto dideteksi ulang di server
 el("mode").onchange = () => {
   el("mode-teks").textContent = MODE[mode()];
   ulangiDeteksi();

@@ -37,6 +37,45 @@ BROWSER (front end)                     SERVER (back end)
 Video dan kamera memakai alur yang sama. Keduanya dikirim sebagai gambar satu
 per satu, bukan sebagai file video utuh.
 
+### Dari membuka web sampai kotak tampil
+
+**Tahap A: halaman dibuka**
+
+| No | Yang terjadi | Lokasi |
+|---|---|---|
+| 1 | `python app.py` menyalakan server Flask | [app.py:78](../app.py#L78) |
+| 2 | Browser membuka `localhost:5000`, Flask mengirim `index.html` | [app.py:17-19](../app.py#L17-L19) |
+| 3 | `index.html` memanggil `style.css` dan `app.js` | [index.html:8](../templates/index.html#L8) dan [106](../templates/index.html#L106) |
+| 4 | `app.js` menanyakan apakah model siap, lalu server memuat YOLO | [app.js:710](../static/app.js#L710), [detektor.py:86](../detektor.py#L86) |
+
+**Tahap B: foto dikirim**
+
+| No | Yang terjadi | Lokasi |
+|---|---|---|
+| 5 | Pengguna memilih foto, `app.js` menangkapnya | [app.js:640](../static/app.js#L640) |
+| 6 | Foto langsung tampil, tetapi belum ada kotaknya | [app.js:336](../static/app.js#L336) `tambahFoto` |
+| 7 | Foto, mode, dan nama model dikirim ke server | [app.js:148](../static/app.js#L148) `fetch` |
+
+**Tahap C: server mendeteksi**
+
+| No | Yang terjadi | Lokasi |
+|---|---|---|
+| 8 | Flask menerima dan mengecek kiriman | [app.py:42](../app.py#L42) `deteksi` |
+| 9 | Foto dijadikan angka, urutan warnanya ditukar ke BGR | [detektor.py:150-153](../detektor.py#L150-L153) |
+| 10 | YOLO mencari helm | [detektor.py:164](../detektor.py#L164) `predict` |
+| 11 | Hasilnya dikirim balik sebagai JSON | [app.py:63](../app.py#L63) `jsonify` |
+
+**Tahap D: hasil ditampilkan**
+
+| No | Yang terjadi | Lokasi |
+|---|---|---|
+| 12 | `app.js` menerima hasil | [app.js:320](../static/app.js#L320) `prosesFoto` |
+| 13 | Kotak disaring sesuai slider | [app.js:69](../static/app.js#L69) `saring` |
+| 14 | Foto dan kotak digambar di `<canvas>` | [app.js:159](../static/app.js#L159) `lukis` |
+
+Server hanya mengirim **posisi kotak dan skor**, bukan foto yang sudah digambari.
+Fotonya sudah ada di browser sejak tahap B.
+
 ---
 
 ## 2. Tugas tiap file
@@ -67,6 +106,22 @@ JavaScript tidak membaca isi file Python. `fetch` hanya mengirim ke sebuah
 alamat, lalu Flask mencari fungsi yang terdaftar untuk alamat itu. Yang harus
 sama adalah **alamat** dan **metodenya** (POST), bukan nama fungsinya.
 
+### Arti `data.append`
+
+[app.js:139-143](../static/app.js#L139-L143), fungsi `deteksi`
+
+`FormData` ibarat amplop kosong, dan `data.append(nama, isi)` memasukkan satu
+barang berlabel ke dalamnya. Amplop itu lalu dikirim dengan `fetch`.
+
+| Di `app.js` | Isinya | Diambil di `app.py` dengan |
+|---|---|---|
+| `data.append("gambar", berkas, "gambar.jpg")` | Fotonya, diberi nama file `gambar.jpg` | `request.files.get("gambar")` |
+| `data.append("mode", mode())` | Mode yang dipilih, misalnya `kecil` | `request.form.get("mode", "standar")` |
+| `data.append("model", el("model").value)` | Nama file model | `request.form.get("model", MODEL_UTAMA)` |
+
+Label di kedua sisi harus sama. File diambil dengan `request.files`, sedangkan
+teks biasa dengan `request.form`.
+
 ### Penghubung antar file
 
 | Dari | Ke | Penghubung |
@@ -77,11 +132,59 @@ sama adalah **alamat** dan **metodenya** (POST), bukan nama fungsinya.
 | `app.py` | `detektor.py` | `from detektor import Detektor` |
 | `app.py`, `detektor.py` | `config.py` | `import config` |
 
+### Siapa memanggil siapa
+
+Hanya ada **satu class**, yaitu `Detektor` di [detektor.py:49](../detektor.py#L49). Yang lain
+adalah fungsi biasa.
+
+```
+app.js       tambahFoto → prosesFoto → deteksi
+                                          │  fetch("/api/deteksi")
+app.py                                 deteksi
+                                          │  detektor[nama].deteksi(...)
+detektor.py                    Detektor.deteksi → baca_gambar → model.predict
+                                          │  return hasil
+app.js       prosesFoto → perbarui → saring → lukis
+```
+
+| No | Pemanggil | Yang dipanggil | Lokasi |
+|---|---|---|---|
+| 1 | `tambahFoto` | `prosesFoto` | [app.js:353](../static/app.js#L353) |
+| 2 | `prosesFoto` | `deteksi` (app.js) | [app.js:320](../static/app.js#L320) |
+| 3 | `deteksi` (app.js) | `deteksi` (app.py), lewat `fetch` | [app.js:148](../static/app.js#L148) |
+| 4 | `deteksi` (app.py) | `siapkan`, memuat model kalau belum | [app.py:59](../app.py#L59) |
+| 5 | `deteksi` (app.py) | `Detektor.deteksi` | [app.py:63](../app.py#L63) |
+| 6 | `Detektor.deteksi` | `baca_gambar` | [detektor.py:150](../detektor.py#L150) |
+| 7 | `Detektor.deteksi` | `self.model.predict` (YOLO) | [detektor.py:165](../detektor.py#L165) |
+| 8 | `prosesFoto` | `perbarui`, setelah hasil diterima | [app.js:330](../static/app.js#L330) |
+| 9 | `perbarui` | `saring` | [app.js:241](../static/app.js#L241) |
+| 10 | `perbarui` | `lukis` | [app.js:244](../static/app.js#L244) |
+
+**Class dan objek.** Class adalah cetakan, objek adalah hasil cetakannya. Di
+[app.py:13](../app.py#L13), class `Detektor` dipakai untuk membuat satu
+objek bagi setiap model di `config.py`. `self` di dalam class berarti "objek ini
+sendiri", jadi `self.model` adalah model milik objek itu.
+
+### Dari mana `berkas` berasal
+
+`berkas` bukan class, melainkan **variabel** yang berisi file foto. Isinya
+diteruskan dari satu fungsi ke fungsi berikutnya:
+
+| No | Yang terjadi | Lokasi |
+|---|---|---|
+| 1 | Tombol pilih file di halaman | [index.html:69](../templates/index.html#L69) |
+| 2 | Foto yang dipilih disimpan sebagai `f.berkas` | [app.js:342](../static/app.js#L342) |
+| 3 | Dikirim dengan label `"gambar"` | [app.js:140](../static/app.js#L140) |
+| 4 | Diterima dan disimpan ke variabel `berkas` | [app.py:43](../app.py#L43) |
+| 5 | Isinya (`berkas.stream`) diberikan ke `Detektor` | [app.py:63](../app.py#L63) |
+| 6 | Diterima sebagai parameter `berkas` | [detektor.py:149](../detektor.py#L149) |
+| 7 | Dibuka menjadi gambar | [detektor.py:43](../detektor.py#L43) |
+
 ### Tiga fungsi bernama `deteksi`
 
 | Lokasi | Tugas |
 |---|---|
-| [app.js:137](../static/app.js#L137) | Front end: mengirim gambar ke server |
+| [app.js:138](../static/app.js#L138) | Front end: mengirim gambar ke server |
 | [app.py:42](../app.py#L42) | Back end: menerima gambar dan mengecek isinya |
 | [detektor.py:149](../detektor.py#L149) | Back end: **menjalankan YOLO** |
 
@@ -89,7 +192,7 @@ Urutannya: `app.js` → `app.py` → `detektor.py` → `app.py` → `app.js`.
 
 ### Yang dicek `app.py` sebelum mendeteksi
 
-[app.py:47-57](../app.py#L47-L57), fungsi `deteksi`
+[app.py:49-60](../app.py#L49-L60), fungsi `deteksi`
 
 | Pemeriksaan | Kalau gagal |
 |---|---|
@@ -110,9 +213,9 @@ Diurutkan sesuai perjalanan sebuah foto.
 | 2 | Pillow | Membuka foto dan membetulkan arah putarnya | [detektor.py:43](../detektor.py#L43) |
 | 3 | NumPy | Mengubah foto menjadi matriks angka | [detektor.py:44](../detektor.py#L44) |
 | 4 | OpenCV | Mengubah urutan warna RGB ke BGR | [detektor.py:153](../detektor.py#L153) |
-| 5 | Ultralytics | Memuat dan menjalankan YOLO11 | [detektor.py:86](../detektor.py#L86) dan [162](../detektor.py#L162) |
+| 5 | Ultralytics | Memuat dan menjalankan YOLO11 | [detektor.py:86](../detektor.py#L86) dan [164](../detektor.py#L164) |
 | 6 | PyTorch | Mesin hitung di dalam Ultralytics | Dipanggil langsung hanya untuk mengecek GPU, [detektor.py:134](../detektor.py#L134) |
-| 7 | Flask | Mengirim hasil sebagai JSON | [app.py:60](../app.py#L60) |
+| 7 | Flask | Mengirim hasil sebagai JSON | [app.py:63](../app.py#L63) |
 
 PyTorch tidak tertulis di `requirements.txt` karena ikut terpasang bersama
 Ultralytics.
@@ -165,7 +268,7 @@ tertukar.
 
 ### Langkah 3: YOLO dijalankan
 
-[detektor.py:162-171](../detektor.py#L162-L171), fungsi `deteksi`
+[detektor.py:164-173](../detektor.py#L164-L173), fungsi `deteksi`
 
 ```python
 hasil = PEKERJA.submit(
@@ -254,7 +357,7 @@ Tebakan dengan skor di bawah 0,05 dan kotak yang hampir sama persis dibuang. Dar
 
 ### Langkah 7: hasil dirapikan
 
-[detektor.py:179-188](../detektor.py#L179-L188), fungsi `deteksi`
+[detektor.py:181-190](../detektor.py#L181-L190), fungsi `deteksi`
 
 ```python
 objek.append({
@@ -270,7 +373,7 @@ gambar. Dengan begitu kotaknya tetap pas di ukuran layar apa pun.
 
 ### Langkah 8: hasil dikirim
 
-[app.py:60](../app.py#L60), dengan `jsonify`. Bentuknya kira-kira begini
+[app.py:63](../app.py#L63), dengan `jsonify`. Bentuknya kira-kira begini
 (angka hanya contoh):
 
 ```json
@@ -286,7 +389,7 @@ gambar. Dengan begitu kotaknya tetap pas di ukuran layar apa pun.
 
 ### Langkah 9: kotak disaring di browser
 
-[app.js:68](../static/app.js#L68), fungsi `saring`
+[app.js:69](../static/app.js#L69), fungsi `saring`
 
 ```js
 if (o.skor < batas()) continue;
@@ -304,7 +407,7 @@ Karena penyaringan ada di browser, menggeser slider tidak menjalankan YOLO lagi.
 
 ### Langkah 10: kotak digambar
 
-[app.js:156](../static/app.js#L156), fungsi `lukis`
+[app.js:159](../static/app.js#L159), fungsi `lukis`
 
 ```js
 c.drawImage(gambar, 0, 0, lebar, tinggi);            // gambar fotonya
@@ -344,6 +447,20 @@ Secara sederhana, seperti orang yang memeriksa foto:
 selalu lebih benar. Untuk foto dekat, Standar kadang justru lebih baik karena
 ukurannya sama dengan saat training.
 
+### Yang terjadi di sistem
+
+Contoh foto ojek Salatiga (1707 × 1280) dengan model versi 6:
+
+| | Standar | Kecil/jauh | Teliti |
+|---|---|---|---|
+| Ukuran yang dibaca | 640 × 480 | 1280 × 960 | 640 × 480, 544 × 416, 448 × 352 |
+| Berapa kali dibaca | 1 | 1 | 3 |
+| Jumlah tebakan awal | 6.300 | 25.200 | 11.411 |
+| Kotak yang dikirim ke browser | 4 | 12 | 11 |
+
+Kotak yang dikirim masih mencakup skor rendah (mulai 0,05), lalu disaring slider
+di browser. Jadi kotak lebih banyak belum tentu lebih benar.
+
 ### Arti `augment`
 
 `augment=True` berarti citra yang sama dibaca **3 kali** dengan variasi, lalu
@@ -367,13 +484,16 @@ membaca citra beberapa kali saat **deteksi**.
 
 | No | Bagian | Lokasi | Kode |
 |---|---|---|---|
-| 1 | Front end: tombol pilihan | [index.html:98-100](../templates/index.html#L98-L100) | `<input type="radio" name="mode" value="kecil">` |
-| 2 | Front end: dikirim | [app.js:140](../static/app.js#L140) | `data.append("mode", mode())` |
-| 3 | Back end: diterima | [app.py:44](../app.py#L44) | `request.form.get("mode", "standar")` |
-| 4 | Back end: arti tiap mode | [config.py:37-41](../config.py#L37-L41) | `"kecil": {"imgsz": 1280, "augment": False}` |
-| 5 | Back end: dipakai YOLO | [detektor.py:170](../detektor.py#L170) | `**config.MODE[mode]` |
+| 1 | Front end: tombol pilihan | [index.html:99-101](../templates/index.html#L99-L101) | `<input type="radio" name="mode" value="kecil">` |
+| 2 | Front end: dikirim | [app.js:142](../static/app.js#L142) | `data.append("mode", mode())` |
+| 3 | Back end: diterima | [app.py:46](../app.py#L46) | `request.form.get("mode", "standar")` |
+| 4 | Back end: arti tiap mode | [config.py:40-44](../config.py#L40-L44) | `"kecil": {"imgsz": 1280, "augment": False}` |
+| 5 | Back end: dipakai YOLO | [detektor.py:172](../detektor.py#L172) | `**config.MODE[mode]` |
 
-Contoh: kalau pengguna memilih Kecil/jauh, baris 170 sama artinya dengan
+Di kode, tiap langkah ini diberi komentar `LANGKAH 1` sampai `LANGKAH 6`. Cari dengan
+Ctrl+Shift+F, ketik `LANGKAH`.
+
+Contoh: kalau pengguna memilih Kecil/jauh, kode nomor 5 sama artinya dengan
 `imgsz=1280, augment=False`.
 
 Kata di `value="kecil"` harus sama dengan `"kecil"` di `config.py`.
@@ -435,7 +555,7 @@ venv\Scripts\python -c "from ultralytics import YOLO; print(YOLO('model/nama_fil
 | Istilah | Arti |
 |---|---|
 | **Bounding box** | Kotak yang menandai posisi objek |
-| **Skor keyakinan** | Seberapa yakin model terhadap tebakannya, 0 sampai 1 |
+| **Skor keyakinan** (*confidence score*) | Seberapa yakin model terhadap satu tebakan, 0 sampai 1. Bukan akurasi model |
 | **IoU** | Luas irisan dua kotak dibagi luas gabungannya. 0 = tidak bersentuhan, 1 = sama persis |
 | **NMS** | Membuang kotak ganda dan menyisakan yang skornya tertinggi |
 | **CNN** | Jaringan saraf yang mengenali gambar lewat lapisan konvolusi |
@@ -450,7 +570,7 @@ venv\Scripts\python -c "from ultralytics import YOLO; print(YOLO('model/nama_fil
 ## 9. Pertanyaan yang mungkin muncul
 
 **Di mana gambar dibaca oleh YOLO?**
-Di `self.model.predict`, [detektor.py:162-171](../detektor.py#L162-L171).
+Di `self.model.predict`, [detektor.py:164-173](../detektor.py#L164-L173).
 
 **Bagaimana YOLO tahu itu helm?**
 Dari pola warna dan bentuk yang dipelajari saat training pada foto berlabel
@@ -464,9 +584,21 @@ dan konvolusi di dalam CNN.
 Sama-sama konvolusi. Isi filter Sobel ditentukan manusia, sedangkan isi filter
 YOLO dipelajari dari data.
 
+**Kenapa di `app.py` hanya ada kata `standar`?**
+Itu nilai cadangan, [app.py:46](../app.py#L46). Kalau browser tidak mengirim
+mode, dipakai `standar`. Daftar ketiga mode ada di [config.py:40](../config.py#L40),
+dan `app.py` mengeceknya lewat `config.MODE` di [app.py:53](../app.py#L53).
+
+**Apa arti `conf=config.SKOR_TERENDAH`?**
+Batas skor terendah yang diterima dari YOLO, nilainya 0,05 atau 5%
+([config.py:27](../config.py#L27)). Kotak di bawah itu langsung dibuang di server.
+Sengaja dibuat rendah, karena penyaringan sebenarnya memakai slider Confidence
+Threshold di browser. Kotak yang sudah dibuang server tidak bisa dimunculkan
+lagi oleh slider.
+
 **Resize itu fungsinya untuk apa, dan di mana kodenya?**
 Menyesuaikan ukuran foto dengan ukuran yang dibaca model. Ukurannya diatur
-`imgsz` di [config.py:37-41](../config.py#L37-L41), dan resize-nya dikerjakan
+`imgsz` di [config.py:40-44](../config.py#L40-L44), dan resize-nya dikerjakan
 otomatis oleh Ultralytics di dalam `predict`. Penjelasannya ada di Langkah 4.
 
 **Siapa yang me-resize, mode deteksi, Ultralytics, atau model?**
@@ -502,17 +634,17 @@ mengirim foto dan menerima hasilnya.
 
 | Fitur di halaman | Front end | Back end |
 |---|---|---|
-| **Deteksi helm** | [app.js:137](../static/app.js#L137) `deteksi` | [detektor.py:162](../detektor.py#L162) `predict` |
-| **Mode deteksi** | [index.html:96-101](../templates/index.html#L96-L101), [app.js:664](../static/app.js#L664) | [config.py:37](../config.py#L37), [detektor.py:170](../detektor.py#L170) |
-| **Pilihan model** | [app.js:94](../static/app.js#L94) `daftarModel` | [config.py:10](../config.py#L10), [app.py:33-37](../app.py#L33-L37) |
-| **Status "Model siap"** | [app.js:104](../static/app.js#L104) `cekStatus` | [app.py:26](../app.py#L26), [detektor.py:128](../detektor.py#L128) |
-| **Confidence Threshold (Batas Keyakinan)** | [app.js:642](../static/app.js#L642), [app.js:68](../static/app.js#L68) `saring` | Tidak ada, disaring di browser |
-| **IoU Threshold (Batas Tumpang Tindih)** | [app.js:647](../static/app.js#L647), [app.js:57](../static/app.js#L57) `iou` | Hanya nilai awalnya, [config.py:30](../config.py#L30) |
-| **Menggambar kotak** | [app.js:156](../static/app.js#L156) `lukis` | Tidak ada |
-| **Jumlah helm dan tanpa helm** | [app.js:212](../static/app.js#L212) `tampilkanHitungan` | Tidak ada, dihitung di browser |
-| **Daftar objek terdeteksi** (di bawah foto) | [index.html:63](../templates/index.html#L63), [app.js:253](../static/app.js#L253) `perbarui` | Tidak ada, datanya dari hasil deteksi |
-| **Unggah foto** | [app.js:333](../static/app.js#L333) `tambahFoto` | [app.py:41](../app.py#L41) |
-| **Hapus foto** | [app.js:353](../static/app.js#L353) `hapusFoto` | Tidak ada, foto tidak disimpan di server |
-| **Video** | [app.js:433](../static/app.js#L433) `analisisVideo` | [app.py:41](../app.py#L41), satu gambar tiap kali |
-| **Kamera** | [app.js:511](../static/app.js#L511) `nyalakanKamera` | [app.py:41](../app.py#L41), satu gambar tiap kali |
+| **Deteksi helm** | [app.js:138](../static/app.js#L138) `deteksi` | [detektor.py:164](../detektor.py#L164) `predict` |
+| **Mode deteksi** | [index.html:97-102](../templates/index.html#L97-L102), [app.js:668](../static/app.js#L668) | [config.py:40](../config.py#L40), [detektor.py:172](../detektor.py#L172) |
+| **Pilihan model** | [app.js:95](../static/app.js#L95) `daftarModel` | [config.py:10](../config.py#L10), [app.py:33-37](../app.py#L33-L37) |
+| **Status "Model siap"** | [app.js:105](../static/app.js#L105) `cekStatus` | [app.py:26](../app.py#L26), [detektor.py:128](../detektor.py#L128) |
+| **Confidence Threshold (Batas Keyakinan)** | [app.js:645](../static/app.js#L645), [app.js:69](../static/app.js#L69) `saring` | Tidak ada, disaring di browser |
+| **IoU Threshold (Batas Tumpang Tindih)** | [app.js:650](../static/app.js#L650), [app.js:57](../static/app.js#L57) `iou` | Hanya nilai awalnya, [config.py:30](../config.py#L30) |
+| **Menggambar kotak** | [app.js:159](../static/app.js#L159) `lukis` | Tidak ada |
+| **Jumlah helm dan tanpa helm** | [app.js:215](../static/app.js#L215) `tampilkanHitungan` | Tidak ada, dihitung di browser |
+| **Daftar objek terdeteksi** (di bawah foto) | [index.html:63](../templates/index.html#L63), [app.js:256](../static/app.js#L256) `perbarui` | Tidak ada, datanya dari hasil deteksi |
+| **Unggah foto** | [app.js:336](../static/app.js#L336) `tambahFoto` | [app.py:41](../app.py#L41) |
+| **Hapus foto** | [app.js:356](../static/app.js#L356) `hapusFoto` | Tidak ada, foto tidak disimpan di server |
+| **Video** | [app.js:436](../static/app.js#L436) `analisisVideo` | [app.py:41](../app.py#L41), satu gambar tiap kali |
+| **Kamera** | [app.js:514](../static/app.js#L514) `nyalakanKamera` | [app.py:41](../app.py#L41), satu gambar tiap kali |
 | **Menentukan helm atau tanpa helm dari nama kelas** | Tidak ada | [detektor.py:28](../detektor.py#L28) `tebak_jenis` |
