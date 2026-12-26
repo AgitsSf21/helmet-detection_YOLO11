@@ -97,7 +97,7 @@ def baca_foto(berkas):
     return np.array(foto)
 
 
-def tampilkan_foto(berkas, batas):
+def tampilkan_foto(berkas, batas, tab):
     rgb = baca_foto(berkas)
     with st.spinner("Mendeteksi..."):
         objek = saring(deteksi(rgb), batas)
@@ -114,7 +114,8 @@ def tampilkan_foto(berkas, batas):
         st.info("Tidak ada yang terdeteksi. Coba turunkan batas keyakinan.")
 
     _, png = cv2.imencode(".jpg", cv2.cvtColor(hasil, cv2.COLOR_RGB2BGR))
-    st.download_button("Unduh hasil", png.tobytes(), "hasil_deteksi.jpg", "image/jpeg")
+    st.download_button("Unduh hasil", png.tobytes(), "hasil_deteksi.jpg", "image/jpeg",
+                       key=f"unduh_{tab}")
 
 
 def proses_video(isi, batas):
@@ -172,7 +173,7 @@ foto, contoh, kamera, video = st.tabs(["Foto", "Foto contoh", "Kamera", "Video"]
 with foto:
     berkas = st.file_uploader("Pilih foto", type=["jpg", "jpeg", "png", "webp"])
     if berkas:
-        tampilkan_foto(berkas, batas)
+        tampilkan_foto(berkas, batas, "foto")
 
 with contoh:
     daftar = sorted(FOTO_CONTOH.glob("*.jpg"))
@@ -180,14 +181,14 @@ with contoh:
                          format_func=lambda f: f.stem[3:].replace("_", " ").capitalize(),
                          placeholder="Belum dipilih")
     if pilih:
-        tampilkan_foto(pilih, batas)
+        tampilkan_foto(pilih, batas, "contoh")
         st.caption(f"Sumber: Wikimedia Commons, [daftar pembuat dan lisensi]({GITHUB}/blob/main/foto_uji/SUMBER.txt)")
 
 with kamera:
     if st.toggle("Nyalakan kamera"):
         jepret = st.camera_input("Ambil foto")
         if jepret:
-            tampilkan_foto(jepret, batas)
+            tampilkan_foto(jepret, batas, "kamera")
 
 with video:
     st.caption(f"Hanya {DETIK_VIDEO} detik pertama yang diproses.")
