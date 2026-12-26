@@ -1,0 +1,58 @@
+Foto uji dari Wikimedia Commons (diunduh dalam ukuran lebih kecil, isi tidak diubah).
+Cantumkan pembuat dan lisensinya kalau foto dipakai di laporan.
+
+01_campuran_jembatan_kapuas_2026.jpg
+  Judul   : Kendaraan bermotor di Jembatan Kapuas 1.jpg
+  Pembuat : Katekuchan
+  Tanggal : 2026-09-05
+  Lisensi : CC0
+  Sumber  : https://commons.wikimedia.org/wiki/File:Kendaraan_bermotor_di_Jembatan_Kapuas_1.jpg
+
+02_helm_malang_2025.jpg
+  Judul   : 03 270925 Alun-Alun Kota Malang.jpg
+  Pembuat : Aibaeys
+  Tanggal : 2025-09-27
+  Lisensi : CC BY 4.0
+  Sumber  : https://commons.wikimedia.org/wiki/File:03_270925_Alun-Alun_Kota_Malang.jpg
+
+03_helm_ojek_salatiga_2022.jpg
+  Judul   : Gojek riders in Salatiga.jpg
+  Pembuat : Hanif Al Husaini
+  Tanggal : 2022-01-24
+  Lisensi : CC BY 4.0
+  Sumber  : https://commons.wikimedia.org/wiki/File:Gojek_riders_in_Salatiga.jpg
+
+04_ramai_jakarta_2024.jpg
+  Judul   : Jalan Moh. Kahfi II, Jakarta 20240622 131456.jpg
+  Pembuat : Naval Scene
+  Tanggal : 2024-06-22
+  Lisensi : CC BY-SA 4.0
+  Sumber  : https://commons.wikimedia.org/wiki/File:Jalan_Moh._Kahfi_II,_Jakarta_20240622_131456.jpg
+
+05_tanpa_helm_dekat_2022.jpg
+  Judul   : Angry rider, angry dog (52551379596).jpg
+  Pembuat : Mussi Katz from Israel
+  Tanggal : 2022-12-02
+  Lisensi : CC0
+  Sumber  : https://commons.wikimedia.org/wiki/File:Angry_rider,_angry_dog_(52551379596).jpg
+
+06_tanpa_helm_samping_2024.jpg
+  Judul   : Tanks, Trucks and Firepower Show 2024 (53963238034).jpg
+  Pembuat : Airwolfhound from Hertfordshire, UK
+  Tanggal : 2024-08-25
+  Lisensi : CC BY-SA 2.0
+  Sumber  : https://commons.wikimedia.org/wiki/File:Tanks,_Trucks_and_Firepower_Show_2024_(53963238034).jpg
+
+07_campuran_dekat_2020.jpg
+  Judul   : Cortège de mariage.jpg
+  Pembuat : Johnkekam
+  Tanggal : 2020-03-21
+  Lisensi : CC BY-SA 4.0
+  Sumber  : https://commons.wikimedia.org/wiki/File:Cort%C3%A8ge_de_mariage.jpg
+
+08_sulit_ojek_2021.jpg
+  Judul   : Ojek online.jpg
+  Pembuat : Galeri ega
+  Tanggal : 2021-12-31
+  Lisensi : CC BY-SA 4.0
+  Sumber  : https://commons.wikimedia.org/wiki/File:Ojek_online.jpg

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deteksi Helm Pengendara Motor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-foto" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-4 3 2 4-4 5 5"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 11 6-3v8l-6-3"/></symbol>
+  <symbol id="i-kamera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-pakai" viewBox="0 0 24 24"><path d="M3 15a9 9 0 0 1 18 0v3H3Z"/><path d="M21 13h-8v5"/></symbol>
+  <symbol id="i-tanpa" viewBox="0 0 24 24"><path d="M3 15a9 9 0 0 1 18 0v3H3Z"/><path d="M21 13h-8v5M4 3l16 18"/></symbol>
+</svg>
+<header>
+  <h1>Deteksi Helm</h1>
+  <nav role="tablist" aria-label="Sumber gambar">
+    <button role="tab" data-tab="foto" aria-selected="true"><svg class="ikon" aria-hidden="true"><use href="#i-foto"/></svg>Foto</button>
+    <button role="tab" data-tab="video" aria-selected="false"><svg class="ikon" aria-hidden="true"><use href="#i-video"/></svg>Video</button>
+    <button role="tab" data-tab="kamera" aria-selected="false"><svg class="ikon" aria-hidden="true"><use href="#i-kamera"/></svg>Kamera</button>
+  </nav>
+  <p id="status" role="status" data-siap="memuat">Memuat model…</p>
+</header>
+
+<p id="peringatan" class="pita" hidden></p>
+
+<main>
+  <section class="panggung" aria-label="Hasil deteksi">
+    <div id="layar">
+      <canvas id="kanvas" hidden></canvas>
+      <div id="kosong">
+        <svg id="ilustrasi" viewBox="0 0 120 98" aria-hidden="true">
+          <path fill="#ffc61a" d="M12 70C10 34 32 10 62 10c28 0 46 20 46 46v6H66c-6 0-10 4-10 10v16H30c-12 0-18-6-18-18Z"/>
+          <path fill="#e5a900" d="M56 72c0-6 4-10 10-10h42v10c0 10-8 16-18 16H56Z"/>
+          <path fill="#2a3034" d="M66 34h38c3 7 4 14 4 22v6H66c-5 0-8-3-8-8V42c0-5 3-8 8-8Z"/>
+          <path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" d="M70 43h14M26 48c3-12 11-20 22-24"/>
+        </svg>
+        <h2 id="kosong-judul"></h2>
+        <p id="kosong-teks"></p>
+        <button id="mulai" class="utama"></button>
+        <p id="saran" hidden></p>
+      </div>
+      <p id="sibuk" hidden>Mendeteksi…</p>
+    </div>
+    <div id="bawah">
+      <div id="daftar-foto" hidden></div>
+      <div id="linimasa" hidden>
+        <div id="batang"></div>
+        <p id="linimasa-teks"></p>
+      </div>
+      <label id="pilih-kamera" hidden>Kamera <select id="kamera"></select></label>
+      <div id="aksi" hidden>
+        <button id="ganti"></button>
+        <button id="henti" hidden>Berhenti</button>
+        <button id="unduh">Unduh gambar</button>
+        <button id="hapus">Hapus foto</button>
+        <button id="cermin">Balik kiri-kanan</button>
+      </div>
+    </div>
+    <div id="rincian" hidden>
+      <h2>Objek terdeteksi</h2>
+      <p id="waktu" class="bantu"></p>
+      <ol id="objek"></ol>
+    </div>
+    <p id="galat" role="alert" hidden></p>
+    <input id="berkas" type="file" hidden>
+    <video id="video" muted playsinline hidden></video>
+  </section>
+
+  <aside>
+    <div id="hitungan" class="hitungan">
+      <div class="tanpa"><svg class="ikon" aria-hidden="true"><use href="#i-tanpa"/></svg><strong id="n-tanpa">–</strong><span>Tanpa helm</span></div>
+      <div class="pakai"><svg class="ikon" aria-hidden="true"><use href="#i-pakai"/></svg><strong id="n-pakai">–</strong><span>Memakai helm</span></div>
+    </div>
+    <div id="bar" aria-hidden="true" hidden><i id="bar-pakai"></i></div>
+    <p id="ringkas">Hasil muncul setelah ada gambar.</p>
+
+    <label for="skor"><span>Confidence Threshold <small>(Batas Keyakinan)</small></span> <output id="skor-teks">25%</output></label>
+    <input id="skor" type="range" min="5" max="95" step="1" value="25">
+    <p class="bantu">Seberapa yakin model terhadap tebakannya. Kotak dengan skor di bawah batas ini disembunyikan.</p>
+    <p class="bantu">Turunkan kalau ada yang terlewat. Naikkan kalau ada deteksi yang salah.</p>
+
+    <label for="iou"><span>IoU Threshold <small>(Batas Tumpang Tindih)</small></span> <output id="iou-teks">{{ iou }}%</output></label>
+    <input id="iou" type="range" min="10" max="{{ iou_tertinggi }}" step="1" value="{{ iou }}">
+    <p class="bantu">Seberapa jauh dua kotak boleh bertumpuk. Kalau melebihi batas ini, hanya kotak dengan skor tertinggi yang dipakai.</p>
+    <p class="bantu">Turunkan kalau satu pengendara punya kotak ganda. Naikkan kalau pengendara yang berdekatan hilang.</p>
+
+    <div id="pilih-model" hidden>
+      <label for="model">Model</label>
+      <select id="model"></select>
+    </div>
+
+    <fieldset id="mode">
+      <legend>Mode deteksi</legend>
+      <label><input type="radio" name="mode" value="standar" checked><span>Standar</span></label>
+      <label><input type="radio" name="mode" value="kecil"><span>Kecil/jauh</span></label>
+      <label><input type="radio" name="mode" value="teliti"><span>Teliti</span></label>
+    </fieldset>
+    <p class="bantu" id="mode-teks"></p>
+  </aside>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
