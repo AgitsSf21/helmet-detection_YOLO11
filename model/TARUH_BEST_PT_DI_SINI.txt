@@ -1,2 +1,0 @@
-Tempel file best.pt hasil training di folder ini.
-Nama filenya harus persis: best.pt

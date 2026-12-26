@@ -8,15 +8,14 @@ FOLDER_MODEL = FOLDER / "model"
 # Model yang bisa dipilih di halaman web: nama file dan keterangannya.
 # Baris pertama dipakai saat halaman dibuka. File yang tidak ada dilewati.
 MODEL = {
-    "yolo6.pt": "Terbaru (dataset v6), kotak kepala/helm",
-    "YOLO11s_(V5).pt": "Terbaru (dataset v5), kotak kepala/helm",
-    "best_3333.pt": "Dataset v4, kotak kepala/helm",
-    "terbaru11.pt": "Dataset v1, kotak kepala/helm",
-    "best.pt": "Kotak semotor",
-    "best_yolo11s_cadangan.pt": "Kotak kepala/helm",
+    "yolo11s_v6.pt": "Versi 6, terbaru",
+    "yolo11s_v5.pt": "Versi 5",
+    "yolo11s_v4.pt": "Versi 4",
+    "yolo11s_v1.pt": "Versi 1",
+    "yolo11s_semotor.pt": "Kotak semotor",
 }
 
-# Biarkan kosong kalau nama kelas di best.pt sudah benar.
+# Biarkan kosong kalau nama kelas di model sudah benar.
 # Isi hanya kalau aplikasi salah mengenali kelas. Pilihan jenis:
 # "helm", "tanpa_helm", atau "lain" (digambar tapi tidak dihitung).
 # Berlaku untuk semua model di atas.

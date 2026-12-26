@@ -115,7 +115,7 @@ async function cekStatus() {
       ? `Model siap (${s.perangkat}, ${s.ukuran_mb} MB)`
       : s.pesan;
     tunda = {
-      tombol: "Menunggu model best.pt",
+      tombol: "Menunggu model",
       saran: `${s.pesan} Halaman ini siap sendiri setelah file yang benar ditempel.`,
     };
     el("peringatan").textContent = s.peringatan || "";
@@ -606,7 +606,7 @@ function pilih() {
 function terima(daftar) {
   const berkas = [...daftar];
   if (!berkas.length) return;
-  if (!siap) return galat("Model belum siap. Tempel best.pt di folder model dulu.");
+  if (!siap) return galat("Model belum siap. Tempel file model di folder model dulu.");
 
   if (berkas[0].type.startsWith("video/")) {
     if (tab !== "video") pindahTab("video");

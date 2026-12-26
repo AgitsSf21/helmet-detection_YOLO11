@@ -9,7 +9,7 @@ tanpa helm pada foto, video, dan kamera. Ini project mata kuliah Pengolahan
 Citra Digital, dikerjakan tiga mahasiswa Teknik Informatika STT Wastukancana.
 
 Training model dilakukan terpisah di Google Colab dengan Ultralytics YOLO11.
-Aplikasi ini hanya memakai hasilnya, yaitu `model/best.pt`. Aplikasi berjalan
+Aplikasi ini hanya memakai hasilnya, yaitu file di `model/`. Aplikasi berjalan
 di laptop pengguna (Windows), sering tanpa GPU dan kadang tanpa internet.
 
 ## Teknologi
@@ -35,13 +35,14 @@ Setelah mengubah CSS atau JavaScript, cukup muat ulang halaman (Ctrl+F5).
 | File | Tanggung jawab |
 |---|---|
 | `app.py` | Rute Flask dan pesan error API |
-| `detektor.py` | Memuat `best.pt`, mengenali kelas, menjalankan deteksi |
+| `detektor.py` | Memuat model, mengenali kelas, menjalankan deteksi |
 | `config.py` | Semua pengaturan: lokasi model, kelas, NMS, mode, port |
 | `templates/index.html` | Kerangka halaman |
 | `static/app.js` | Semua interaksi, menggambar kotak, video, kamera |
 | `static/style.css` | Tampilan, warna ada di `:root` |
 | `static/font/` | Font lokal supaya jalan tanpa internet |
-| `model/best.pt` | Bobot model, ditempel sendiri oleh pengguna |
+| `model/yolo11s_v*.pt` | Bobot model, `v` diikuti versi dataset. Ditempel sendiri oleh pengguna |
+| `model/yolo11s_semotor.pt` | Model lama (dulu `best.pt`), kotaknya pengendara dan motor |
 
 ## Alur deteksi
 
@@ -56,12 +57,12 @@ Video dan kamera juga dikirim sebagai gambar satu per satu.
 
 ## API
 
-`GET /api/status?model=best.pt` (`model` boleh dikosongkan)
+`GET /api/status?model=yolo11s_v6.pt` (`model` boleh dikosongkan)
 
 ```json
 {
-  "model": "best.pt",
-  "pilihan": [{"file": "best.pt", "nama": "Kotak semotor"}],
+  "model": "yolo11s_v6.pt",
+  "pilihan": [{"file": "yolo11s_v6.pt", "nama": "Versi 6"}],
   "siap": true,
   "peringatan": "",
   "perangkat": "CPU",
@@ -108,7 +109,7 @@ atau 503.
    tanpa internet.
 5. **Jangan mengarang hasil.** Jangan menulis angka akurasi di tampilan atau
    README kecuali pengguna memberikannya dari hasil evaluasi model yang sama.
-6. **Jangan mengganti, menghapus, atau membuat `best.pt`.** Kalau belum ada,
+6. **Jangan mengganti, menghapus, atau membuat file model.** Kalau belum ada,
    minta pengguna menempelkannya.
 7. **Jangan menulis API key di kode.** Key Roboflow hanya untuk notebook
    training dan tidak dibutuhkan aplikasi ini.
@@ -135,7 +136,7 @@ Periksa berurutan sebelum menyimpulkan modelnya yang salah:
 Kalau tetap gagal, perbaikannya ada di dataset dan training, bukan di web.
 Sampaikan itu apa adanya.
 
-Arti kotak bergantung pada dataset `best.pt`. Pada HELMET-DATASET, kotak
+Arti kotak bergantung pada dataset modelnya. Pada HELMET-DATASET, kotak
 membungkus pengendara beserta motornya. Pada dataset lain bisa hanya kepala
 atau helm. Tanyakan ke pengguna dataset mana yang dipakai kalau berpengaruh.
 

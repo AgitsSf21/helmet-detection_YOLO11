@@ -1,0 +1,2 @@
+Tempel file model (.pt) hasil training di folder ini.
+Beri nama yolo11s_v(versi dataset).pt, lalu daftarkan di config.py.

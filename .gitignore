@@ -4,7 +4,7 @@ __pycache__/
 runs/
 .env
 
-model/YOLO11s_(V5).pt
-model/best_3333.pt
-model/terbaru11.pt
-model/best_yolo11s_cadangan.pt
+model/yolo11s_v5.pt
+model/yolo11s_v4.pt
+model/yolo11s_v1.pt
+model/yolo11s_v1_cadangan.pt

@@ -370,7 +370,7 @@ membaca citra beberapa kali saat **deteksi**.
 | 1 | Front end: tombol pilihan | [index.html:98-100](../templates/index.html#L98-L100) | `<input type="radio" name="mode" value="kecil">` |
 | 2 | Front end: dikirim | [app.js:140](../static/app.js#L140) | `data.append("mode", mode())` |
 | 3 | Back end: diterima | [app.py:44](../app.py#L44) | `request.form.get("mode", "standar")` |
-| 4 | Back end: arti tiap mode | [config.py:38-42](../config.py#L38-L42) | `"kecil": {"imgsz": 1280, "augment": False}` |
+| 4 | Back end: arti tiap mode | [config.py:37-41](../config.py#L37-L41) | `"kecil": {"imgsz": 1280, "augment": False}` |
 | 5 | Back end: dipakai YOLO | [detektor.py:170](../detektor.py#L170) | `**config.MODE[mode]` |
 
 Contoh: kalau pengguna memilih Kecil/jauh, baris 170 sama artinya dengan
@@ -382,7 +382,8 @@ Kata di `value="kecil"` harus sama dengan `"kecil"` di `config.py`.
 
 ## 7. Mengganti model
 
-1. Paste file `.pt` ke folder `model/`.
+1. Beri nama `yolo11s_v` ditambah versi dataset, misalnya `yolo11s_v7.pt`, lalu
+   paste ke folder `model/`.
 2. Tambahkan satu baris paling atas di `MODEL`, [config.py](../config.py):
 
    ```python
@@ -465,7 +466,7 @@ YOLO dipelajari dari data.
 
 **Resize itu fungsinya untuk apa, dan di mana kodenya?**
 Menyesuaikan ukuran foto dengan ukuran yang dibaca model. Ukurannya diatur
-`imgsz` di [config.py:38-42](../config.py#L38-L42), dan resize-nya dikerjakan
+`imgsz` di [config.py:37-41](../config.py#L37-L41), dan resize-nya dikerjakan
 otomatis oleh Ultralytics di dalam `predict`. Penjelasannya ada di Langkah 4.
 
 **Siapa yang me-resize, mode deteksi, Ultralytics, atau model?**
@@ -502,11 +503,11 @@ mengirim foto dan menerima hasilnya.
 | Fitur di halaman | Front end | Back end |
 |---|---|---|
 | **Deteksi helm** | [app.js:137](../static/app.js#L137) `deteksi` | [detektor.py:162](../detektor.py#L162) `predict` |
-| **Mode deteksi** | [index.html:96-101](../templates/index.html#L96-L101), [app.js:664](../static/app.js#L664) | [config.py:38](../config.py#L38), [detektor.py:170](../detektor.py#L170) |
+| **Mode deteksi** | [index.html:96-101](../templates/index.html#L96-L101), [app.js:664](../static/app.js#L664) | [config.py:37](../config.py#L37), [detektor.py:170](../detektor.py#L170) |
 | **Pilihan model** | [app.js:94](../static/app.js#L94) `daftarModel` | [config.py:10](../config.py#L10), [app.py:33-37](../app.py#L33-L37) |
 | **Status "Model siap"** | [app.js:104](../static/app.js#L104) `cekStatus` | [app.py:26](../app.py#L26), [detektor.py:128](../detektor.py#L128) |
 | **Confidence Threshold (Batas Keyakinan)** | [app.js:642](../static/app.js#L642), [app.js:68](../static/app.js#L68) `saring` | Tidak ada, disaring di browser |
-| **IoU Threshold (Batas Tumpang Tindih)** | [app.js:647](../static/app.js#L647), [app.js:57](../static/app.js#L57) `iou` | Hanya nilai awalnya, [config.py:31](../config.py#L31) |
+| **IoU Threshold (Batas Tumpang Tindih)** | [app.js:647](../static/app.js#L647), [app.js:57](../static/app.js#L57) `iou` | Hanya nilai awalnya, [config.py:30](../config.py#L30) |
 | **Menggambar kotak** | [app.js:156](../static/app.js#L156) `lukis` | Tidak ada |
 | **Jumlah helm dan tanpa helm** | [app.js:212](../static/app.js#L212) `tampilkanHitungan` | Tidak ada, dihitung di browser |
 | **Daftar objek terdeteksi** (di bawah foto) | [index.html:63](../templates/index.html#L63), [app.js:253](../static/app.js#L253) `perbarui` | Tidak ada, datanya dari hasil deteksi |

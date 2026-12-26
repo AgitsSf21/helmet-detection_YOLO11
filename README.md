@@ -14,7 +14,7 @@ Sekolah Tinggi Teknologi Wastukancana Purwakarta.
 
 ## Cara menjalankan
 
-1. Tempel file bobot hasil training ke `model/best.pt`.
+1. Pastikan `model/yolo11s_v6.pt` ada. File ini sudah ikut di repo.
 2. Di Windows, klik dua kali `jalankan.bat`.
 3. Buka http://localhost:5000 kalau browser tidak terbuka sendiri.
 
@@ -37,7 +37,7 @@ python app.py
 | `app.py` | Server web dan API |
 | `detektor.py` | Memuat model dan menjalankan deteksi |
 | `config.py` | Pengaturan model, kelas, dan port |
-| `model/` | Tempat `best.pt` |
+| `model/` | Model hasil training, bawaannya `yolo11s_v6.pt` |
 | `templates/`, `static/` | Tampilan halaman |
 
 ## Kalau kelasnya terbalik
@@ -50,4 +50,16 @@ JENIS_KELAS = {0: "helm", 1: "tanpa_helm"}
 
 ## Dataset
 
-Tulis nama, pembuat, link, dan lisensi dataset yang dipakai untuk training.
+Model bawaan, `yolo11s_v6.pt`, dilatih dengan dataset berikut:
+
+| | |
+|---|---|
+| Nama | Helmet Detection and License Plate Recognition |
+| Versi | 6 |
+| Workspace | agitss-workspace (Roboflow) |
+| Kelas | `helmet`, `nohelmet` |
+| Lisensi | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Link | [Roboflow](https://app.roboflow.com/agitss-workspace/helmet-detection-and-license-plate-recognition-zfenu-sgymt/6) (perlu login) |
+
+Foto di `foto_uji/` berasal dari Wikimedia Commons. Pembuat dan lisensinya ada
+di [foto_uji/SUMBER.txt](foto_uji/SUMBER.txt).
