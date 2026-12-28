@@ -8,7 +8,8 @@ FOLDER_MODEL = FOLDER / "model"
 # Model yang bisa dipilih di halaman web: nama file dan keterangannya.
 # Baris pertama dipakai saat halaman dibuka. File yang tidak ada dilewati.
 MODEL = {
-    "yolo11s_v6.pt": "Versi 6, terbaru",
+    "yolo11s_v7.pt": "Versi 7, terbaru",
+    "yolo11s_v6.pt": "Versi 6",
     "yolo11s_v5.pt": "Versi 5",
     "yolo11s_v4.pt": "Versi 4",
     "yolo11s_v1.pt": "Versi 1",

@@ -14,7 +14,7 @@ Sekolah Tinggi Teknologi Wastukancana Purwakarta.
 
 ## Cara menjalankan
 
-1. Pastikan `model/yolo11s_v6.pt` ada. File ini sudah ikut di repo.
+1. Pastikan `model/yolo11s_v7.pt` ada. File ini sudah ikut di repo.
 2. Di Windows, klik dua kali `jalankan.bat`.
 3. Buka http://localhost:5000 kalau browser tidak terbuka sendiri.
 
@@ -37,7 +37,7 @@ python app.py
 | `app.py` | Server web dan API |
 | `detektor.py` | Memuat model dan menjalankan deteksi |
 | `config.py` | Pengaturan model, kelas, dan port |
-| `model/` | Model hasil training, bawaannya `yolo11s_v6.pt` |
+| `model/` | Model hasil training, bawaannya `yolo11s_v7.pt` |
 | `templates/`, `static/` | Tampilan halaman |
 
 ## Kalau kelasnya terbalik
@@ -50,19 +50,19 @@ JENIS_KELAS = {0: "helm", 1: "tanpa_helm"}
 
 ## Dataset
 
-Model bawaan, `yolo11s_v6.pt`, dilatih dengan dataset berikut:
+Model bawaan, `yolo11s_v7.pt`, dilatih dengan dataset berikut:
 
 | | |
 |---|---|
 | Nama | Helmet Detection and License Plate Recognition |
-| Versi | 6 |
+| Versi | 7 |
 | Workspace | agitss-workspace (Roboflow) |
 | Kelas | `helmet`, `nohelmet` |
 | Lisensi | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Pembuat asli | FPT University |
 | Sumber asli | [Roboflow Universe](https://universe.roboflow.com/fpt-university-9oa0t/helmet-detection-and-license-plate-recognition-zfenu) |
-| Perubahan | Dipakai 2 kelas, ditambah 106 gambar yang dilabeli tim |
-| Versi tim | [Roboflow](https://app.roboflow.com/agitss-workspace/helmet-detection-and-license-plate-recognition-zfenu-sgymt/6) (perlu login) |
+| Perubahan | Dipakai 2 kelas, ditambah 163 gambar yang dilabeli tim |
+| Versi tim | [Roboflow](https://app.roboflow.com/agitss-workspace/helmet-detection-and-license-plate-recognition-zfenu-sgymt/7) (perlu login) |
 
 Foto di `foto_uji/` berasal dari Wikimedia Commons. Pembuat dan lisensinya ada
 di [foto_uji/SUMBER.txt](foto_uji/SUMBER.txt).

@@ -548,6 +548,38 @@ taskkill /F /PID angkanya
 venv\Scripts\python -c "from ultralytics import YOLO; print(YOLO('model/nama_file.pt').ckpt['train_args']['name'])"
 ```
 
+### Bagaimana model baru dilatih
+
+Aplikasi web **tidak melatih model**, hanya memakainya. Training dilakukan di
+Google Colab dengan
+[YOLO11s_deteksi_helm.ipynb](../training/YOLO11s_deteksi_helm.ipynb), memakai
+dataset berlabel dari Roboflow.
+
+| Data (versi 6) | Jumlah gambar | Fungsi |
+|---|---|---|
+| Train | 4.998 | Dipelajari model |
+| Valid | 1.330 | Mengecek model selama training |
+| Test | 340 | Ujian akhir |
+
+Yang diulang di setiap *epoch*:
+
+1. Model menebak kotak pada foto train.
+2. Tebakannya dibandingkan dengan label buatan manusia.
+3. Bobotnya diperbaiki sedikit supaya kesalahannya berkurang.
+4. Model dicek dengan foto valid. Bobot terbaik disimpan sebagai `best.pt`.
+
+**Folder `foto_uji/` tidak dipakai untuk training.** Isinya hanya 8 foto tanpa
+label, untuk mencoba model yang sudah jadi. Kalau ikut dilatih, foto itu tidak
+bisa lagi dipakai menguji secara adil, karena model sudah pernah melihatnya.
+
+Untuk melatih dengan foto baru:
+
+1. Unggah foto ke Roboflow, lalu beri kotak `helmet` atau `nohelmet` di setiap
+   kepala.
+2. Bagi ke train, valid, dan test, lalu buat versi dataset baru, misalnya 7.
+3. Di notebook, ubah `VERSI = 6` menjadi `VERSI = 7`, lalu jalankan semua sel.
+4. Pasang `best.pt` hasilnya dengan langkah di awal bagian ini.
+
 ---
 
 ## 8. Istilah penting

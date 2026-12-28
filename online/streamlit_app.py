@@ -10,7 +10,7 @@ import streamlit as st
 from PIL import Image, ImageOps
 
 FOLDER = Path(__file__).resolve().parent
-MODEL = FOLDER / "yolo11s_v6.onnx"
+MODEL = FOLDER / "yolo11s_v7.onnx"
 FOTO_CONTOH = FOLDER.parent / "foto_uji"
 
 UKURAN = 640          # sama dengan ukuran saat training

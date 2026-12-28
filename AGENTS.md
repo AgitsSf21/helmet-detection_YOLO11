@@ -57,12 +57,12 @@ Video dan kamera juga dikirim sebagai gambar satu per satu.
 
 ## API
 
-`GET /api/status?model=yolo11s_v6.pt` (`model` boleh dikosongkan)
+`GET /api/status?model=yolo11s_v7.pt` (`model` boleh dikosongkan)
 
 ```json
 {
-  "model": "yolo11s_v6.pt",
-  "pilihan": [{"file": "yolo11s_v6.pt", "nama": "Versi 6"}],
+  "model": "yolo11s_v7.pt",
+  "pilihan": [{"file": "yolo11s_v7.pt", "nama": "Versi 7"}],
   "siap": true,
   "peringatan": "",
   "perangkat": "CPU",
